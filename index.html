@@ -87,23 +87,9 @@ $("mic").onclick=()=>{
  rec=new SR();rec.lang=$("lang").value;rec.continuous=false;rec.interimResults=false;
  rec.onstart=()=>{active=true;$("stage").classList.add("listening");$("state").textContent="LISTENING…";$("mic").textContent="■ LISTENING"};
  rec.onresult=e=>handle(e.results[0][0].transcript);
- rec.onerror=(e)=>{
-  const code=e && e.error ? e.error : "unknown";
-  const messages={
-   "no-speech":"No voice detected. Please speak clearly and try again.",
-   "audio-capture":"Microphone is not available. Check Vivo microphone access.",
-   "not-allowed":"Microphone permission is blocked. Allow it for this website in Chrome.",
-   "service-not-allowed":"Chrome speech service is not allowed for this page.",
-   "network":"Speech recognition network error. Check internet and try again.",
-   "language-not-supported":"This speech language is not supported. Try English (India).",
-   "aborted":"Listening was stopped."
-  };
-  const msg=messages[code] || ("Voice error: "+code+". Please try again.");
-  $("state").textContent="VOICE ERROR: "+code.toUpperCase();
-  $("reply").textContent=msg;
- };
- rec.onend=()=>{active=false;$("stage").classList.remove("listening");$("mic").textContent="🎙 TAP TO SPEAK";if(!$("state").textContent.startsWith("VOICE ERROR"))$("state").textContent="SYSTEM READY"};
- try{rec.start();$("state").textContent="STARTING MICROPHONE…"}catch(e){$("state").textContent="START ERROR";$("reply").textContent="Could not start microphone: "+(e.message||"Please try again.");}
+ rec.onerror=()=>say("I could not hear that. Please try again.");
+ rec.onend=()=>{active=false;$("stage").classList.remove("listening");$("state").textContent="SYSTEM READY";$("mic").textContent="🎙 TAP TO SPEAK"};
+ try{rec.start()}catch(e){say("Please try again.")}
 };
 $("stop").onclick=()=>{if(rec&&active)rec.stop();speechSynthesis.cancel();$("state").textContent="SYSTEM READY"};
 $("repeat").onclick=()=>say(lastText);
