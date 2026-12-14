@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080711">
+<title>ROMEO JARVIS</title>
+<style>
+:root{--bg:#080711;--panel:#151321;--orange:#ff8a22;--gold:#ffd36b;--muted:#a9a4b8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 42%,#24122a 0,#100d1b 38%,#080711 75%);color:#fff;font:16px system-ui,Arial;display:flex;justify-content:center}
+main{width:min(100%,560px);padding:22px 18px 32px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:13px;letter-spacing:4px;color:#ffbd6b;font-weight:800}.status{font-size:11px;color:var(--muted);border:1px solid #393044;padding:7px 10px;border-radius:20px}
+h1{text-align:center;font-size:27px;letter-spacing:5px;margin:28px 0 4px}.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px}
+.stage{height:330px;display:grid;place-items:center;position:relative}
+canvas{width:310px;height:310px;max-width:90vw;max-height:90vw}
+.state{text-align:center;color:#ffc16e;font-size:13px;letter-spacing:2px;margin-top:-5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+button,select,input{font:inherit}button{border:1px solid #694124;background:linear-gradient(135deg,#ff9a35,#b94b12);color:#1a0c06;font-weight:800;border-radius:14px;padding:15px;cursor:pointer}
+button.secondary{background:#191624;color:#f5e9dc;border-color:#3c3040}
+button:active{transform:scale(.98)}
+.panel{background:#151321cc;border:1px solid #33283b;border-radius:16px;padding:14px;margin-top:13px}
+.label{font-size:10px;letter-spacing:2px;color:#ffbd6b;margin-bottom:7px}.message{font-size:14px;line-height:1.5;min-height:22px;white-space:pre-wrap;color:#f1eaf5}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1;min-width:0}
+select,input{width:100%;padding:12px;border-radius:10px;background:#0c0a14;border:1px solid #403448;color:white}
+small{display:block;color:#9e97aa;line-height:1.5;margin-top:12px}
+footer{text-align:center;color:#716b7d;font-size:10px;margin-top:auto;padding-top:20px;letter-spacing:1px}
+.listening canvas{filter:drop-shadow(0 0 20px #ff8a22)}
+@media(max-height:760px){.stage{height:270px}canvas{width:260px;height:260px}h1{margin-top:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">ROMEO / JARVIS</div><div class="status" id="support">VOICE SYSTEM</div></header>
+<h1>PERSONAL AI</h1><div class="sub">REAL-TIME VOICE INTERFACE</div>
+<div class="stage" id="stage"><canvas id="orb" width="620" height="620"></canvas></div>
+<div class="state" id="state">SYSTEM READY</div>
+<div class="controls">
+<button id="mic">🎙 TAP TO SPEAK</button><button class="secondary" id="stop">■ STOP</button>
+</div>
+<div class="panel"><div class="label">YOU SAID</div><div class="message" id="heard">Waiting for your voice command…</div></div>
+<div class="panel"><div class="label">ROMEO RESPONSE</div><div class="message" id="reply">Hello. I am Romeo. Your voice assistant is ready.</div><div class="row"><button class="secondary" id="repeat">🔊 REPEAT</button><button class="secondary" id="clear">CLEAR</button></div></div>
+<div class="panel">
+<div class="label">VOICE LANGUAGE</div>
+<select id="lang"><option value="en-IN">English (India)</option><option value="kn-IN">ಕನ್ನಡ</option><option value="hi-IN">हिन्दी</option></select>
+<small>Try: “Open YouTube”, “Open WhatsApp”, “What time is it?”, or “Hello Romeo”. Microphone access works best in Chrome with internet permission enabled.</small>
+</div>
+<footer>ROMEO JARVIS • PHONE EDITION • V1 PROTOTYPE</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), canvas=$("orb"),ctx=canvas.getContext("2d");
+let phase=0,active=false,lastText="Hello. I am Romeo. Your voice assistant is ready.",rec=null;
+function draw(){
+ const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);phase+=active?.055:.018;
+ const pulse=active?1+Math.sin(phase*3)*.035:1+Math.sin(phase)*.012;
+ for(let ring=0;ring<5;ring++){
+  ctx.beginPath();ctx.strokeStyle=`rgba(255,${120-ring*13},${35-ring*6},${.12+ring*.025})`;ctx.lineWidth=2+ring*.7;
+  ctx.arc(cx,cy,105+ring*18+Math.sin(phase+ring)*5,0,Math.PI*2);ctx.stroke();
+ }
+ const r=92*pulse, grad=ctx.createRadialGradient(cx-25,cy-30,5,cx,cy,r);
+ grad.addColorStop(0,"#fff3b0");grad.addColorStop(.18,"#ffbf43");grad.addColorStop(.48,"#ff711c");grad.addColorStop(.78,"#a52b15");grad.addColorStop(1,"#281020");
+ ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.shadowBlur=active?55:32;ctx.shadowColor="#ff761d";ctx.fill();ctx.shadowBlur=0;
+ for(let i=0;i<95;i++){let a=i*2.399+phase*.3,rr=118+Math.sin(phase+i)*16,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;ctx.beginPath();ctx.fillStyle=`rgba(255,${130+Math.floor((i%4)*25)},65,${.25+(i%5)*.12})`;ctx.arc(x,y,1.2+(i%3),0,Math.PI*2);ctx.fill()}
+ requestAnimationFrame(draw)
+}draw();
+function say(t){lastText=t;$("reply").textContent=t;if(!("speechSynthesis"in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=$("lang").value;speechSynthesis.speak(u)}
+function openApp(name){
+ const n=name.toLowerCase().trim();
+ const urls={youtube:"https://www.youtube.com/",whatsapp:"https://wa.me/",chrome:"https://www.google.com/",instagram:"https://www.instagram.com/",maps:"https://maps.google.com/",camera:"intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end"};
+ if(urls[n]){say("Opening "+name+".");setTimeout(()=>{location.href=urls[n]},400)}
+ else say("I do not have a phone shortcut for "+name+" yet.");
+}
+function handle(raw){
+ $("heard").textContent=raw;let s=raw.toLowerCase().trim();
+ if(/^(open|launch|ತೆರೆ|ತೆರೆಯಿರಿ|खोलो)\s+/.test(s)){openApp(raw.replace(/^(open|launch|ತೆರೆ|ತೆರೆಯಿರಿ|खोलो)\s+/i,""));return}
+ if(s.includes("time")||s.includes("ಸಮಯ")||s.includes("समय")){say("The time is "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));return}
+ if(s.includes("hello")||s.includes("ನಮಸ್ಕಾರ")||s.includes("ನಮಸ್ತೆ")||s.includes("नमस्ते")){say("Hello. Romeo is listening. How can I help you?");return}
+ if(s.includes("who are you")){say("I am Romeo, your personal voice assistant.");return}
+ if(s.includes("stop")){speechSynthesis.cancel();say("Okay. Stopped.");return}
+ say("I heard you say: "+raw+". This prototype can open selected apps and answer a few built-in commands. A connected AI service is needed for open-ended conversations.");
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("support").textContent=SR?"VOICE READY":"USE CHROME";
+$("mic").onclick=()=>{
+ if(!SR){say("Voice recognition is not supported in this browser. Please open this page in Chrome.");return}
+ if(active){rec.stop();return}
+ rec=new SR();rec.lang=$("lang").value;rec.continuous=false;rec.interimResults=false;
+ rec.onstart=()=>{active=true;$("stage").classList.add("listening");$("state").textContent="LISTENING…";$("mic").textContent="■ LISTENING"};
+ rec.onresult=e=>handle(e.results[0][0].transcript);
+ rec.onerror=(e)=>{
+  const code=e && e.error ? e.error : "unknown";
+  const messages={
+   "no-speech":"No voice detected. Please speak clearly and try again.",
+   "audio-capture":"Microphone is not available. Check Vivo microphone access.",
+   "not-allowed":"Microphone permission is blocked. Allow it for this website in Chrome.",
+   "service-not-allowed":"Chrome speech service is not allowed for this page.",
+   "network":"Speech recognition network error. Check internet and try again.",
+   "language-not-supported":"This speech language is not supported. Try English (India).",
+   "aborted":"Listening was stopped."
+  };
+  const msg=messages[code] || ("Voice error: "+code+". Please try again.");
+  $("state").textContent="VOICE ERROR: "+code.toUpperCase();
+  $("reply").textContent=msg;
+ };
+ rec.onend=()=>{active=false;$("stage").classList.remove("listening");$("mic").textContent="🎙 TAP TO SPEAK";if(!$("state").textContent.startsWith("VOICE ERROR"))$("state").textContent="SYSTEM READY"};
+ try{rec.start();$("state").textContent="STARTING MICROPHONE…"}catch(e){$("state").textContent="START ERROR";$("reply").textContent="Could not start microphone: "+(e.message||"Please try again.");}
+};
+$("stop").onclick=()=>{if(rec&&active)rec.stop();speechSynthesis.cancel();$("state").textContent="SYSTEM READY"};
+$("repeat").onclick=()=>say(lastText);
+$("clear").onclick=()=>{$("heard").textContent="Waiting for your voice command…";$("reply").textContent="Ready."};
+</script>
+</body></html>
